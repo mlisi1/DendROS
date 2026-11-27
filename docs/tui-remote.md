@@ -93,6 +93,8 @@ Each terminal keeps its own last run: `dendros reopen` opens the last TUI launch
 
 Saved runs of terminals that have since been closed are deleted automatically.
 
+For older launches, or launches from another terminal, use [`dendros log`](ros-logs.md): it rebuilds any launch from the ROS log files.
+
 A run is only saved if the TUI actually opened. Classic-mode launches and launches whose output was redirected aren't saved.
 
 If there is nothing to reopen, DendROS says so:

@@ -81,6 +81,7 @@ nav:
     - Traceback Highlighting: traceback-highlighting.md
     - Parameter Change Alert: param-change-alert.md
     - Enable & Disable: runtime-control.md
+    - ROS Logs: ros-logs.md
   - TUI Mode:
     - Overview: launch-tui.md
     - Console Commands: tui-console.md

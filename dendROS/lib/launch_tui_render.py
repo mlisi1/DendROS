@@ -132,6 +132,15 @@ class _TuiRenderMixin:
         else:
             left_end = self._draw_segments(row, alert_col, usable_width, segments_from_ansi(text),
                                            default_bg=self.header_bg)
+            # A review (`dendros reopen`/`dendros log`) still says which run it is, after the
+            # banner — whole or not at all; the key hint below gives way to it.
+            label = f'  -- {self.review_label} --' if self.review and self.review_label else ''
+            if label and left_end + len(label) <= usable_width:
+                try:
+                    scr.addstr(row, left_end, label, header_attr | curses.A_DIM)
+                except curses.error:
+                    pass
+                left_end += len(label)
 
         # Right side, right to left: key hint, then the find/filter chips. The key hint is the
         # lowest-priority header item — dropped rather than drawn over left-side content

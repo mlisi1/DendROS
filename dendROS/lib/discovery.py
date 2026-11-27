@@ -57,6 +57,26 @@ def find_config(pkg_name):
     return None
 
 
+def scan_configs():
+    """Every `share/<pkg>/config/dendROS.yaml` on AMENT_PREFIX_PATH, in prefix order (an
+    earlier prefix wins a package found twice), packages alphabetical within a prefix."""
+    seen, paths = set(), []
+    for prefix in os.environ.get('AMENT_PREFIX_PATH', '').split(':'):
+        share = os.path.join(prefix, 'share') if prefix else ''
+        if not share or not os.path.isdir(share):
+            continue
+        try:
+            pkgs = sorted(os.listdir(share))
+        except OSError:
+            continue
+        for pkg in pkgs:
+            candidate = os.path.join(share, pkg, 'config', 'dendROS.yaml')
+            if pkg not in seen and os.path.isfile(candidate):
+                seen.add(pkg)
+                paths.append(candidate)
+    return paths
+
+
 def find_launch_file(pkg_name, launch_file_name):
     """Return path to the launch file for pkg_name, or None if not found."""
     if not pkg_name or not launch_file_name:

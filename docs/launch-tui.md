@@ -140,7 +140,7 @@ DendROS tries two ways to reach the clipboard at the same time:
 
 The TUI stays open after the launch exits, so you can keep reading, searching and copying. The header shows `-- process finished --`; press ++q++ to quit. Pressing ++ctrl+c++ a second time closes the viewer right away.
 
-Closed it too early? [`dendros reopen`](tui-remote.md#reopen-the-last-run) brings the last run back.
+Closed it too early? [`dendros reopen`](tui-remote.md#reopen-the-last-run) brings the last run back. Older launches can be opened from the ROS log files with [`dendros log`](ros-logs.md).
 
 ---
 

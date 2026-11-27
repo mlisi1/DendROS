@@ -1,4 +1,4 @@
-"""`dendros reopen`'s read-only TUI over a saved run (lib/tui_history.py).
+"""`dendros reopen`'s (and `dendros log`'s) read-only TUI over a saved run (lib/tui_history.py).
 
 Split out of lib/launch_tui.py to keep that file under the ~500-line threshold. Reuses
 _tui_main/_TuiSession unchanged except for the session dict's `review` keys, which
@@ -34,7 +34,7 @@ class _NullCrashAlert:
         pass
 
 
-def review_tui(last_run):
+def review_tui(last_run, label=None, persist=True):
     """Entry point for `dendros reopen` (dendros_reopen.py): reopen a saved run
     (lib/tui_history.load_last_run()'s dict) in a read-only TUI. Same _TuiSession as a live
     run — scrolling, selection/copy, focus/find/clear all work — with the process already
@@ -43,7 +43,10 @@ def review_tui(last_run):
 
     Mutes: the saved run's muted nodes are re-applied on open, and any mute/unmute made
     during the review is written back to the same file (original end time kept), so the
-    next `dendros reopen` shows the run the way it was left."""
+    next `dendros reopen` shows the run the way it was left.
+
+    `dendros log` (dendros_log.py) reuses it for ROS log files: `label` replaces the header's
+    "last run: ..." text and `persist=False` keeps its mutes out of the saved last run."""
     import curses
     locale.setlocale(locale.LC_ALL, '')
 
@@ -57,14 +60,14 @@ def review_tui(last_run):
     session = {
         'q': queue.Queue(),
         'review': True,
-        'review_label': _review_label(last_run),
+        'review_label': label or _review_label(last_run),
         'banner_text': last_run.get('banner', ''),
         'muted': set(last_run.get('muted') or ()),  # mutated in place by mute/unmute
     }
     try:
         curses.wrapper(_tui_main, ring, session, stop_event, _NullCrashAlert)
     finally:
-        if session['muted'] != set(last_run.get('muted') or ()):
+        if persist and session['muted'] != set(last_run.get('muted') or ()):
             save_last_run(entries, last_run.get('argv'), last_run.get('banner', ''),
                           muted=session['muted'], saved_at=last_run.get('saved_at'))
 

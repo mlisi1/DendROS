@@ -318,7 +318,7 @@ Saves the current view to a file: every line in the scrollback that passes the a
 - It's a snapshot of what's there right now; it doesn't keep writing as new lines arrive.
 - The header shows how many lines were written, or why the file couldn't be written.
 - A relative path is relative to the directory the launch was started from. With `dendros tee` it's relative to the terminal you type it in.
-- It works in [`dendros reopen`](tui-remote.md#reopen-the-last-run) too, so you can still save a run after it has ended.
+- It works in [`dendros reopen`](tui-remote.md#reopen-the-last-run) and [`dendros log`](ros-logs.md) too, so you can still save a run after it has ended.
 - With `-c`, colors are saved as the 256-color codes the TUI displays.
 
 A typical bug report: `\focus planner_server`, `\level warn`, then `\tee planner.log`, and attach the file.

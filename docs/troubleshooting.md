@@ -201,3 +201,19 @@ Common problems and how to fix them. Start with [`dendros test`](dendros-test.md
     Runs are saved per terminal: reopen from the same terminal that ran the launch. Only TUI
     launches are saved, not classic-mode ones. See
     [Reopen the last run](tui-remote.md#reopen-the-last-run).
+
+## ROS logs
+
+??? warning "`dendros log` shows the log without colors"
+    Without `-c`, only configs installed on `AMENT_PREFIX_PATH` are used, so source your
+    workspace first or pass the config: `dendros log -c my_bringup`, or a path to the package
+    or its `dendROS.yaml`. See [Choosing the config](ros-logs.md#choosing-the-config).
+
+??? warning "`dendros log` shows only launch messages, no node output"
+    The header (or, with `-p`, the first line on stderr) says how many node log files were
+    found, for example `0/4 node logs`. Node
+    files are only written when ROS 2 file logging is on (nodes started with
+    `--ros-args --disable-external-lib-logs` write none), and they must be in
+    the same log directory as the run: set `ROS_LOG_DIR` or `ROS_HOME` the same way as for the
+    launch. Plain `print()` output is never in the files. See
+    [What it shows](ros-logs.md#what-it-shows).
