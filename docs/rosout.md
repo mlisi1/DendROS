@@ -23,7 +23,7 @@ dendros rosout -p | grep ERROR       # print instead of opening the viewer
       <div class="term-dot term-dot-yellow"></div>
       <div class="term-dot term-dot-green"></div>
     </div>
-    <div class="term-title">dendros rosout -c my_bringup</div>
+    <div class="term-title">dendros rosout -c dendros_demo</div>
   </div>
   <div class="term-body-image">
   <p align="center">
@@ -48,7 +48,15 @@ The subscription is a hidden node, `_dendros_rosout_<pid>`, on your current `ROS
 
 ## What's different from a launch
 
-- **Nodes are named by their ROS node name.** `/rosout` doesn't carry the launch's process names (`[slam_node-2]`), only the node name (`slam_toolbox`), so each line is tagged with that. Configs written by [`dendros init`](dendros-init.md) list node names and match as they are. If a config lists executable names instead, DendROS also uses the node colors saved by your last `ros2 launch`, which link each node name to its executable. A namespaced node (`/robot1/amcl`) shows as `[robot1/amcl]` and matches `amcl` in the config.
+- **Nodes are named by their ROS node name.** `/rosout` doesn't carry the launch's process names (`[slam_node-2]`), only the node name (`slam_toolbox`), so each line is tagged with that. Configs written by [`dendros init`](dendros-init.md) list node names and match as they are. When a node's name differs from its executable (`executable='slam_node', name='slam_toolbox'`), list both, so the launch's own `process started` lines are colored too:
+
+    ```yaml
+    nodes:
+      - slam_node      # the launch's process name
+      - slam_toolbox   # the ROS node name, the only one /rosout and bags know
+    ```
+
+    If a config lists only executable names, DendROS falls back to the node colors saved by your last `ros2 launch`, which link each node name to its executable. A namespaced node (`/robot1/amcl`) shows as `[robot1/amcl]` and matches `amcl` in the config.
 - **Only log messages.** `print()`, `std::cout`, Python tracebacks and the launch's own messages (`process started`, `process has died`) aren't on `/rosout`, so there's no crash banner.
 - **Messages logged before you start aren't shown.** Only what nodes log from then on arrives.
 

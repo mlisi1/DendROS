@@ -85,7 +85,8 @@ The command exits with status `1` if any check fails, so a script can run it too
 | PyYAML | Not importable (fails): configs can't be read. Install with `pip3 install pyyaml`. |
 | curses | Not importable (warns): `ros2 launch` uses classic output. |
 | ros2 | No `ros2` on `PATH` (fails): source `/opt/ros/<distro>/setup.bash`. Shows `ROS_DISTRO`. |
-| rclpy | Not importable (warns): [`ros2 node info`](node-info.md) and [`ros2 topic list`](topic-list.md) use slower CLI fallbacks. |
+| rclpy | Not importable (warns): [`dendros rosout`](rosout.md) can't run, and [`ros2 node info`](node-info.md) and [`ros2 topic list`](topic-list.md) use slower CLI fallbacks. |
+| rosbag2_py | Not importable (warns): [`dendros log`](ros-logs.md#rosbags) can't open rosbags. |
 | clipboard | No `xclip`, `xsel` or `wl-copy` (warns): copying in the TUI uses OSC 52 only, which some terminals ignore. See [Troubleshooting](troubleshooting.md#tui-mode). |
 
 ### Shell and config

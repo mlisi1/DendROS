@@ -98,16 +98,27 @@ def check_ros2(env=None, which=shutil.which):
     return Check(OK, 'ros2', f'{path}  (ROS_DISTRO={distro or "unset"})')
 
 
-def check_rclpy(run=subprocess.run):
-    """rclpy is imported in a subprocess: a broken ROS env can print or hang on import."""
+def _check_ros_module(module, missing, run=subprocess.run):
+    """A ROS Python module, imported in a subprocess: a broken ROS env can print or hang on
+    import. Optional: missing = warn with what doesn't work without it."""
     try:
-        r = run([sys.executable, '-c', 'import rclpy'], capture_output=True, timeout=10)
+        r = run([sys.executable, '-c', f'import {module}'], capture_output=True, timeout=10)
         ok = r.returncode == 0
     except Exception:
         ok = False
     if ok:
-        return Check(OK, 'rclpy', 'importable')
-    return Check(WARN, 'rclpy', 'not importable (ros2 node info / topic list use slower CLI fallbacks)')
+        return Check(OK, module, 'importable')
+    return Check(WARN, module, f'not importable ({missing})')
+
+
+def check_rclpy(run=subprocess.run):
+    return _check_ros_module(
+        'rclpy', 'dendros rosout unavailable; ros2 node info / topic list use slower CLI fallbacks',
+        run)
+
+
+def check_rosbag2(run=subprocess.run):
+    return _check_ros_module('rosbag2_py', 'dendros log can\'t open rosbags', run)
 
 
 def check_clipboard(which=shutil.which):
@@ -125,6 +136,7 @@ def dependency_checks():
         check_curses(),
         check_ros2(),
         check_rclpy(),
+        check_rosbag2(),
         check_clipboard(),
     ]
 

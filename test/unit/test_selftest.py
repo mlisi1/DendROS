@@ -64,6 +64,19 @@ class TestDependencyChecks:
         assert st.check_rclpy(run=ok).status == st.OK
         assert st.check_rclpy(run=bad).status == st.WARN
         assert st.check_rclpy(run=hang).status == st.WARN
+        assert 'dendros rosout' in st.check_rclpy(run=bad).detail
+
+    def test_rosbag2(self):
+        calls = []
+
+        def ok(cmd, **k):
+            calls.append(cmd)
+            return SimpleNamespace(returncode=0)
+        c = st.check_rosbag2(run=ok)
+        assert (c.status, c.label) == (st.OK, 'rosbag2_py')
+        assert calls[0][-1] == 'import rosbag2_py'  # imported in a subprocess
+        bad = st.check_rosbag2(run=lambda *a, **k: SimpleNamespace(returncode=1))
+        assert bad.status == st.WARN and 'rosbags' in bad.detail
 
     def test_clipboard(self):
         assert st.check_clipboard(which=lambda n: n == 'xsel').detail.startswith('xsel')

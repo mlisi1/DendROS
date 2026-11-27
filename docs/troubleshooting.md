@@ -211,9 +211,9 @@ Common problems and how to fix them. Start with [`dendros test`](dendros-test.md
 
 ??? warning "Some nodes stay uncolored in `dendros rosout` or a bag"
     These only know the ROS node name (`slam_toolbox`), not the launch's process name
-    (`slam_node`). List node names in the config, as [`dendros init`](dendros-init.md) does,
-    or run the launch once through DendROS: the node names it links to your config's
-    executables are reused. See [What's different from a launch](rosout.md#whats-different-from-a-launch).
+    (`slam_node`). List the node name in the config too (both, when they differ), or run the
+    launch once through DendROS: the node names it links to your config's executables are
+    reused. See [What's different from a launch](rosout.md#whats-different-from-a-launch).
 
 ??? warning "`dendros rosout` shows nothing"
     Check that the nodes are reachable: `ros2 topic echo /rosout` in the same terminal should

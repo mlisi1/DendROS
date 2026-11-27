@@ -89,6 +89,14 @@ The numeric suffix (`-1`, `-2`) is stripped before matching.
 
 **Lookup order** (first match wins): exact full-path → exact basename → wildcard full-path → wildcard basename.
 
+!!! tip "Executable name or node name?"
+    A launch tags each line with the process name, which comes from the executable
+    (`[slam_node-2]`), while the node itself logs under its ROS node name
+    (`[slam_toolbox]`, from `name=` in the launch file). Either one in `nodes:` colors the
+    node's output in a launch. If they differ, list both: the launch's own
+    `process started` / `process has died` lines only know the executable, and
+    [`dendros rosout`](rosout.md) and [rosbags](ros-logs.md#rosbags) only know the node name.
+
 ---
 
 ## Defaults section
