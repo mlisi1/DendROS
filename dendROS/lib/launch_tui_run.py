@@ -29,12 +29,17 @@ from lib.tui_ringlog import RingLog
 
 
 def run_tui(stdin_lines, colorize_fn, ca_module, pw_module, param_alert, param_alert_style,
-            color_map, tag_map, style_map, tag_style, show_tag, global_cfg, launch_argv=None):
+            color_map, tag_map, style_map, tag_style, show_tag, global_cfg, launch_argv=None,
+            source_label=None):
     """Entry point from dendROS_pipe.py::main() when launch_mode is 'tui'. The reader
     thread and RingLog persist across a mid-run disable/enable cycle (see module docstring).
     Returns once the run is over: a normal quit, or the process ending while disabled.
     On the way out the scrollback is saved as this terminal's last run, for
-    `dendros reopen` (lib/tui_history.py, lib/launch_tui_review.py)."""
+    `dendros reopen` (lib/tui_history.py, lib/launch_tui_review.py).
+
+    source_label: what the lines come from when it isn't a launch (`dendros rosout` passes
+    "/rosout"); the header names it, and says "stopped listening" rather than "process
+    finished" at the end."""
     import curses
     locale.setlocale(locale.LC_ALL, '')  # required for curses to render multi-byte UTF-8
 
@@ -55,7 +60,8 @@ def run_tui(stdin_lines, colorize_fn, ca_module, pw_module, param_alert, param_a
     #   lock  — held by the reader for each whole line, and by the main thread for every
     #           mode/queue switch, so a line is never routed by a half-switched state (e.g.
     #           seen as 'tui' but put on a queue the main thread just abandoned).
-    session = {'q': queue.Queue(), 'mode': 'tui', 'lock': threading.Lock()}
+    session = {'q': queue.Queue(), 'mode': 'tui', 'lock': threading.Lock(),
+               'source_label': source_label or ''}
     disable_check = {'at': 0.0, 'set': False}  # classic-fallback mode's 1x/sec flag poll
 
     def _record(text, node_name, logger_name):

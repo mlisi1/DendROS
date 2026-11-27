@@ -55,7 +55,8 @@ And since 1.1, `ros2 launch` opens in a **full-screen viewer** where you scroll,
 - **`mark` and `tee`** — drop a timestamped marker before you poke the robot, then save exactly what you see to a file for the bug report.
 - **Drive it from another terminal** — `dendros focus planner_server`, `dendros grep timeout`, … reach the running launch, so you don't have to switch panes.
 - **`dendros reopen`** — closed it too early? Bring back the last run, scrollback and all.
-- **`dendros log`** — open any past launch from `~/.ros/log` in the same viewer, with your colors: DendROS merges `launch.log` with every node's log file. Pick the config with `-c`.
+- **`dendros log`** — open any past launch from `~/.ros/log` in the same viewer, with your colors: DendROS merges `launch.log` with every node's log file. Pick the config with `-c`. It reads the `/rosout` recorded in a rosbag too.
+- **`dendros rosout`** — no launch to wrap? Watch a running system's log live from `/rosout` in the same viewer: nodes on another machine, a launch started by a service, `ros2 bag play`.
 
 It falls back to the classic output on its own when the output is piped or redirected, so scripts and CI are not affected. Prefer the plain scrolling output? Set `launch_mode: classic`. [→ TUI Mode](https://mlisi1.github.io/DendROS/launch-tui/) · [→ Console commands](https://mlisi1.github.io/DendROS/tui-console/)
 

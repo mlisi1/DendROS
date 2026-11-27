@@ -115,8 +115,12 @@ class _TuiRenderMixin:
         if not text:
             if self.review:
                 hint = f'-- {self.review_label} -- q: quit  PageUp/PageDown: scroll --'
+            elif self.eof and self.source_label:
+                hint = f'-- stopped listening on {self.source_label} -- q: quit  PageUp/PageDown: scroll --'
             elif self.eof:
                 hint = '-- process finished -- q: quit  PageUp/PageDown: scroll --'
+            elif self.source_label:
+                hint = f'-- listening on {self.source_label} -- Ctrl-C: stop --'
             elif self.clipboard_tool_missing:
                 # Lowest-priority, idle-only hint — surfaces the copy limitation before a
                 # drag rather than after.

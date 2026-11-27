@@ -202,12 +202,24 @@ Common problems and how to fix them. Start with [`dendros test`](dendros-test.md
     launches are saved, not classic-mode ones. See
     [Reopen the last run](tui-remote.md#reopen-the-last-run).
 
-## ROS logs
+## ROS logs and /rosout
 
 ??? warning "`dendros log` shows the log without colors"
     Without `-c`, only configs installed on `AMENT_PREFIX_PATH` are used, so source your
     workspace first or pass the config: `dendros log -c my_bringup`, or a path to the package
     or its `dendROS.yaml`. See [Choosing the config](ros-logs.md#choosing-the-config).
+
+??? warning "Some nodes stay uncolored in `dendros rosout` or a bag"
+    These only know the ROS node name (`slam_toolbox`), not the launch's process name
+    (`slam_node`). List node names in the config, as [`dendros init`](dendros-init.md) does,
+    or run the launch once through DendROS: the node names it links to your config's
+    executables are reused. See [What's different from a launch](rosout.md#whats-different-from-a-launch).
+
+??? warning "`dendros rosout` shows nothing"
+    Check that the nodes are reachable: `ros2 topic echo /rosout` in the same terminal should
+    print messages. If it doesn't, the nodes are on another `ROS_DOMAIN_ID` or network, or
+    `ROS_LOCALHOST_ONLY` / `ROS_AUTOMATIC_DISCOVERY_RANGE` differs between the two sides. Only
+    messages logged after `dendros rosout` started are shown.
 
 ??? warning "`dendros log` shows only launch messages, no node output"
     The header (or, with `-p`, the first line on stderr) says how many node log files were

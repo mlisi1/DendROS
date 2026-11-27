@@ -4,7 +4,7 @@
 dendros log [N | run_dir | file] [-c CONFIG]... [-p] [-l]
 ```
 
-`dendros log` opens a ROS 2 log from `~/.ros/log` with DendROS colors. It uses the same read-only viewer as [`dendros reopen`](tui-remote.md#reopen-the-last-run), so `find`, `grep`, `focus`, `level`, `mute` and `tee` work as usual. Unlike `dendros reopen`, it can open any past launch, including classic-mode runs and runs started from other terminals or machines.
+`dendros log` opens a ROS 2 log from `~/.ros/log`, or the log recorded in a rosbag, with DendROS colors. It uses the same read-only viewer as [`dendros reopen`](tui-remote.md#reopen-the-last-run), so `find`, `grep`, `focus`, `level`, `mute` and `tee` work as usual. Unlike `dendros reopen`, it can open any past launch, including classic-mode runs and runs started from other terminals or machines.
 
 ```bash
 dendros log                          # the latest launch
@@ -12,6 +12,7 @@ dendros log 3                        # the third most recent launch
 dendros log -l                       # list recent launches, to pick N
 dendros log -c my_bringup            # color with my_bringup's dendROS.yaml
 dendros log -p | less -R             # print instead of opening the viewer
+dendros log ~/bags/test_run          # the /rosout messages recorded in a bag
 ```
 
 <div class="term">
@@ -53,10 +54,25 @@ The header also shows the launch time and how many node files were found, for ex
 | *(none)* | The latest launch. |
 | `N` | The N-th most recent launch (`1` = the latest). See `dendros log -l`. |
 | A run directory, or its `launch.log` | That launch. |
+| A rosbag (its directory, or an `.mcap` / `.db3` file) | The bag's `/rosout` messages. See [Rosbags](#rosbags). |
 | A node log file (`talker_1234_....log`) | Only that file, each line prefixed with its logger name. |
 | Any other file | That file, colored line by line. |
 
 The log directory is `$ROS_LOG_DIR`, else `$ROS_HOME/log`, else `~/.ros/log`, the same lookup ROS 2 uses.
+
+---
+
+## Rosbags
+
+When a bag recorded the `/rosout` topic (`ros2 bag record -a`, or `/rosout` listed explicitly), `dendros log` reads the nodes' log straight from the bag, without playing it back:
+
+```bash
+dendros log ~/bags/test_run -c my_bringup
+```
+
+Each message is shown as a `ros2 launch` console would have shown it, tagged with the node's name, in recorded order. The header says how many messages were read, for example `-- log: bag test_run, 1250 /rosout messages --`. Reading a bag needs ROS 2 sourced (`rosbag2_py`).
+
+As with [live /rosout](rosout.md#whats-different-from-a-launch), lines are tagged by ROS node name rather than launch process name. Only log messages are there: no `print()` output, no `process has died` lines and no crash banner.
 
 ---
 

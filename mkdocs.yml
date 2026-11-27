@@ -82,6 +82,7 @@ nav:
     - Parameter Change Alert: param-change-alert.md
     - Enable & Disable: runtime-control.md
     - ROS Logs: ros-logs.md
+    - Live /rosout: rosout.md
   - TUI Mode:
     - Overview: launch-tui.md
     - Console Commands: tui-console.md

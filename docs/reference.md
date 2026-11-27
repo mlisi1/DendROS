@@ -100,7 +100,8 @@ The `ros2()` shell wrapper intercepts specific subcommands; everything else call
 | `dendros disable` | Disable colorization **system-wide** — every terminal, including an already-running `ros2 launch`, switches to plain passthrough within about a second. Also sets `DENDROS_DISABLE=1` in the current shell. |
 | `dendros enable` | Re-enable colorization **system-wide**. Also unsets `DENDROS_DISABLE` in the current shell. |
 | `dendros reopen` | Reopen this terminal's last TUI launch, read-only. See [Reopen the last run](tui-remote.md#reopen-the-last-run). |
-| `dendros log [N\|dir\|file] [-c config]... [-p] [-l]` | Open a ROS 2 log from `~/.ros/log` with DendROS colors, read-only in the TUI. See [ROS Logs](ros-logs.md). |
+| `dendros log [N\|dir\|bag\|file] [-c config]... [-p] [-l]` | Open a ROS 2 log from `~/.ros/log`, or a rosbag's `/rosout`, with DendROS colors, read-only in the TUI. See [ROS Logs](ros-logs.md). |
+| `dendros rosout [-c config]... [-p]` | Show the live `/rosout` log of a running system in the TUI. See [Live /rosout](rosout.md). |
 | `dendros test [--no-tui] [--no-colors]` | Check dependencies, shell and config files, open the TUI once and print color charts. See [Self-test](dendros-test.md). |
 | `dendros focus <node>...` | Send `focus` to a running TUI launch. |
 | `dendros level [lvl]` | Send `level` to a running TUI launch (no level removes the filter). |

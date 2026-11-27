@@ -5,7 +5,8 @@
 
 RUN/FILE: nothing = the latest launch run in the ROS log directory, N = the N-th most recent
 run, a run directory or its launch.log = that run (launch.log merged with every node log it
-started, lib/ros_logs.py), any other log file = that file alone. CONFIG (repeatable, the first
+started, lib/ros_logs.py), a rosbag (directory or .mcap/.db3) = its /rosout messages
+(lib/rosout.py), any other log file = that file alone. CONFIG (repeatable, the first
 wins conflicts and supplies the package `defaults:`): a dendROS.yaml path, a package directory
 or a package name. Without -c, every dendROS.yaml on AMENT_PREFIX_PATH is merged.
 
@@ -22,10 +23,11 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from lib.colors import DENDROS_TAG, set_ignore_bold
-from lib.config_loader import load_config, merge_color_maps, resolve_node
-from lib.discovery import find_config, scan_configs
+from lib.config_loader import resolve_node
+from lib.config_select import add_shared_colors, select_configs
 from lib.global_config import load_global_config
-from lib.line_colorizer import base_defaults, make_colorizer
+from lib.line_colorizer import make_colorizer
+from lib.rosout import is_bag, read_bag, make_tagger
 from lib.ros_logs import ros_log_dir, list_runs, resolve_target, load_log, run_summary, run_time
 import lib.crash_alert as ca
 import lib.traceback_color as tc
@@ -35,46 +37,6 @@ _SIGINT_RE = re.compile(r'^\[WARN(?:ING)?\] \[launch\]: user interrupted with ct
 
 def _err(msg):
     print(f'{DENDROS_TAG} {msg}', file=sys.stderr)
-
-
-def resolve_config_arg(arg):
-    """-c value -> dendROS.yaml path, or None: a file, a package directory (its
-    config/dendROS.yaml, or a dendROS.yaml right in it), or an installed package's name. A
-    directory without a config doesn't stop the package lookup: `-c dendros_demo` run from
-    the home directory must still find the package, not the same-named workspace folder."""
-    path = os.path.expanduser(arg)
-    if os.path.isfile(path):
-        return path
-    if os.path.isdir(path):
-        for candidate in (os.path.join(path, 'config', 'dendROS.yaml'),
-                          os.path.join(path, 'dendROS.yaml')):
-            if os.path.isfile(candidate):
-                return candidate
-    return find_config(arg)
-
-
-def load_configs(paths, global_cfg, strict):
-    """Merge the configs in `paths` (first wins) -> (maps 5-tuple, defaults). Only the first
-    config's `defaults:` apply. strict: a broken config is an error (explicit -c) rather than
-    skipped with a warning (the AMENT_PREFIX_PATH scan)."""
-    maps = ({}, {}, {}, {}, {})
-    defaults = base_defaults(global_cfg)
-    first = True
-    for path in paths:
-        try:
-            color, tag, mode, style, kw, pkg_defaults = load_config(path)
-        except Exception as e:
-            if strict:
-                raise ValueError(f'config error ({path}): {e}')
-            _err(f'config error ({path}): {e}')
-            continue
-        if first:
-            maps = (color, tag, mode, style, kw)
-            defaults = {**defaults, **pkg_defaults}
-            first = False
-        else:
-            maps = merge_color_maps(*maps, [(color, tag, mode, style, kw)])
-    return maps, defaults
 
 
 def colorize_lines(lines, colorize, color_map, tag_map):
@@ -118,7 +80,7 @@ def _list(log_dir):
 def main(argv=None):
     p = argparse.ArgumentParser(prog='dendros log', description='Open a ROS 2 log with DendROS colors.')
     p.add_argument('target', nargs='?', metavar='RUN|FILE',
-                   help='N = N-th most recent launch run (default 1 = latest), a run directory, or a log file')
+                   help='N = N-th most recent launch run (default 1 = latest), a run directory, a rosbag, or a log file')
     p.add_argument('-c', '--config', action='append', default=[], metavar='CONFIG',
                    help='dendROS.yaml path, package directory or package name (repeatable; first wins)')
     p.add_argument('-p', '--print', dest='print_only', action='store_true',
@@ -142,27 +104,25 @@ def main(argv=None):
     ca.setup(enabled=bool(global_cfg.get('crash_alert', True)),
              color=global_cfg.get('crash_alert_color', 'node'), interval=0)
 
-    if args.config:
-        paths = []
-        for arg in args.config:
-            cfg_path = resolve_config_arg(arg)
-            if cfg_path is None:
-                _err(f'config not found: {arg} (a dendROS.yaml, a package directory or an installed package)')
-                return 1
-            paths.append(cfg_path)
-    else:
-        paths = scan_configs()
     try:
-        (color_map, tag_map, mode_map, style_map, keyword_map), defaults = load_configs(
-            paths, global_cfg, strict=bool(args.config))
+        (color_map, tag_map, mode_map, style_map, keyword_map), defaults = select_configs(
+            args.config, global_cfg)
     except ValueError as e:
         _err(str(e))
         return 1
 
     try:
-        lines, label = load_log(path)
+        if is_bag(path):
+            add_shared_colors(color_map, tag_map, style_map)
+            lines, count = read_bag(path, make_tagger(color_map, tag_map))
+            label = f'bag {os.path.basename(os.path.normpath(path))}, {count} /rosout messages'
+        else:
+            lines, label = load_log(path)
     except OSError as e:
         _err(f'cannot read {path}: {e}')
+        return 1
+    except RuntimeError as e:
+        _err(str(e))
         return 1
 
     colorize = make_colorizer(color_map, tag_map, mode_map, style_map, keyword_map, defaults)

@@ -18,6 +18,8 @@ import glob
 import os
 import re
 
+from lib.rosout import is_bag
+
 # launch.log: "1795618606.8811266 [INFO] [talker-1]: msg" (logging's `created`, 7 decimals)
 _EPOCH_RE = re.compile(r'^(\d{9,}\.\d+) ')
 _STARTED_RE = re.compile(r'^\[INFO\] \[([a-zA-Z0-9_./-]+)\]: process started with pid \[(\d+)\]')
@@ -69,7 +71,8 @@ def list_runs(log_dir):
 def resolve_target(arg, log_dir):
     """What `dendros log [ARG]` opens -> a file path, or raise ValueError with the reason.
     None = the latest run; an integer N = the N-th most recent run (1 = latest); a run
-    directory = its launch.log; anything else must be an existing file."""
+    directory = its launch.log; a rosbag (directory or .mcap/.db3) = itself; anything else
+    must be an existing file."""
     if arg is None or (arg.isdigit() and not os.path.exists(arg)):
         n = int(arg) if arg else 1
         runs = list_runs(log_dir)
@@ -80,6 +83,8 @@ def resolve_target(arg, log_dir):
                              f'launch run{"s" if len(runs) != 1 else ""}')
         return os.path.join(runs[n - 1], 'launch.log')
     path = os.path.expanduser(arg)
+    if is_bag(path):
+        return path
     if os.path.isdir(path):
         launch_log = os.path.join(path, 'launch.log')
         if not os.path.isfile(launch_log):

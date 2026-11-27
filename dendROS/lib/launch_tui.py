@@ -145,6 +145,9 @@ class _TuiSession(_TuiRenderMixin, _TuiConsoleMixin, _TuiFindMixin, _TuiHelpMixi
         # Review mode (`dendros reopen`, lib/launch_tui_review.py): read-only replay of a saved run.
         self.review = session.get('review', False)
         self.review_label = session.get('review_label', '')
+        # What's being shown when it isn't a launch's output (`dendros rosout`: "/rosout"):
+        # named in the header while live, and instead of "process finished" once it stops.
+        self.source_label = session.get('source_label', '')
         self.banner_text = session.get('banner_text', '') if self.review else ''
         self.copy_toast_at = None  # monotonic() timestamp of the last copy, or None
 

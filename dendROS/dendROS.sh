@@ -69,6 +69,7 @@ set_disable_flag(False)
             ;;
         reopen)  DENDROS_SHELL_PID=$$ python3 "${_DENDROS_DIR}/dendros_reopen.py" ;;
         log)     python3 "${_DENDROS_DIR}/dendros_log.py" "${@:2}" ;;
+        rosout)  DENDROS_SHELL_PID=$$ python3 "${_DENDROS_DIR}/dendros_rosout.py" "${@:2}" ;;
         test)
             # The shell-side facts Python can't see: whether `ros2` is still our function
             # (an alias or a later function would shadow it) and where the real binary is.
@@ -126,12 +127,14 @@ set_disable_flag(False)
             echo "  tee       Save the lines a running TUI currently shows (filters applied) to a file"
             echo "            (dendros tee <file> [-c keep colors] [-a append])"
             echo "  reopen    Reopen this terminal's last ros2 launch TUI run (read-only scrollback)"
-            echo "  log       Open a ROS 2 log (~/.ros/log) with DendROS colors, read-only in the TUI"
-            echo "            dendros log [N|run_dir|file] [-c config]..."
+            echo "  log       Open a ROS 2 log (~/.ros/log) or a rosbag's /rosout with DendROS colors, read-only"
+            echo "            dendros log [N|run_dir|bag|file] [-c config]..."
             echo "            Options: N             N-th most recent launch run (default: the latest)"
             echo "                     -c/--config   dendROS.yaml, package dir or package name (repeatable)"
             echo "                     -p/--print    print instead of opening the TUI"
             echo "                     -l/--list     list recent launch runs"
+            echo "  rosout    Show the live /rosout log with DendROS colors in the TUI (nodes you didn't"
+            echo "            launch here, ros2 bag play, ...). Options: -c/--config, -p/--print"
             echo "  test      Check dependencies, shell and config, open the TUI once, print color charts"
             echo "            Options: --no-tui     don't open the TUI"
             echo "                     --no-colors  skip the color charts"
@@ -143,7 +146,7 @@ _dendros_complete() {
     local cur="${COMP_WORDS[COMP_CWORD]}"
 
     if [[ $COMP_CWORD -eq 1 ]]; then
-        COMPREPLY=($(compgen -W "config init disable enable focus find grep level mute unmute clear mark tee reopen log test" -- "$cur"))
+        COMPREPLY=($(compgen -W "config init disable enable focus find grep level mute unmute clear mark tee reopen log rosout test" -- "$cur"))
         return
     fi
 
@@ -163,6 +166,14 @@ _dendros_complete() {
                 COMPREPLY=($(compgen -f -- "$cur"))
             else
                 COMPREPLY=($(compgen -W "--config --print --list -c -p -l" -- "$cur") $(compgen -f -- "$cur"))
+            fi
+            ;;
+        rosout)
+            if [[ "${COMP_WORDS[COMP_CWORD-1]}" == -c || "${COMP_WORDS[COMP_CWORD-1]}" == --config ]]; then
+                compopt -o filenames 2>/dev/null
+                COMPREPLY=($(compgen -f -- "$cur"))
+            else
+                COMPREPLY=($(compgen -W "--config --print -c -p" -- "$cur"))
             fi
             ;;
         tee)

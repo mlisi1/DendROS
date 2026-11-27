@@ -44,7 +44,7 @@ DendROS wraps the `ros2` command and gives every group of nodes its own color, i
 <div class="feature-card" markdown>
 <div class="fc-icon" markdown>:material-remote:</div>
 <strong>Remote control and reopen</strong>
-<p>Drive a running launch from another terminal with <code>dendros focus</code>, and bring back the last run with <code>dendros reopen</code>, or any past launch from the ROS logs with <code>dendros log</code>. [More →](tui-remote.md)</p>
+<p>Drive a running launch from another terminal with <code>dendros focus</code>, and bring back the last run with <code>dendros reopen</code>, or any past launch, bag or running system with <code>dendros log</code> and <code>dendros rosout</code>. [More →](tui-remote.md)</p>
 </div>
 <div class="feature-card" markdown>
 <div class="fc-icon" markdown>:material-palette-swatch:</div>
